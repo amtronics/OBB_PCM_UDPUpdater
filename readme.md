@@ -1,4 +1,4 @@
-OmniLogger Configuration Tool
+PCM UDP Update Tool (AutoUpdate)
 ======================================
 This document describes the source code for the omniLogger (Master) Configuration Tool, hereby referred to as MACT (Master CT)
 
@@ -43,4 +43,5 @@ Call the executable installed as part of the package. The logging level can also
 
 ::
 
-    maui --logging debug
+    pyNBUpdate --logging debug --file test.s19 --iplist 192.168.1.10 192.168.1.11
+    pyNBUpdate --logging debug --file test.s19 --ipfile "ip.txt"
