@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2019 Omnicom Balfour Beatty
 -----
-Last Modified: Tue Aug 20 2019
+Last Modified: Thu Aug 22 2019
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Monday, July 29th 2019, 12:16:56 pm
@@ -26,7 +26,6 @@ try:
 except ImportError:
     from io import StringIO
     
-
 
 '''
 Taken from updatedlg.cpp with added comments from AG
@@ -94,6 +93,8 @@ class updater (object):
     MAX_RETRY=   (5)
     MAX_DATABLOCK= (470)
 
+    PROGRESS_UPDATE_RATE = 10
+
     def __init__(self, srec, ipaddr = None, username='bbr', password='BBRail!', sock=None, rebootAfterCompletion= True):
         self.userName = username
         self.passWord = password
@@ -108,7 +109,6 @@ class updater (object):
             self.sock = sock
         
         self.nLastRTT=0
-        self.progress = 0
         self.nRetries = 0
         self.nOutOfOrder = 0
         self.nMaxRetry = 0
@@ -125,6 +125,7 @@ class updater (object):
 
         self.__last_tickerCnt = None
         self.__lastProgPerc = 0
+        self.progress = 0
         
     def start(self):
         self._sendPacket()
@@ -138,9 +139,10 @@ class updater (object):
         self.__last_tickerCnt = curr_tickCnt 
 
         #update progress bar
-        if (self.progress - self.__lastProgPerc > 1): #update progress bar every 1% 
+        if (self.progress - self.__lastProgPerc > self.PROGRESS_UPDATE_RATE): #update progress bar every 1% 
             logging.info("[{}] Progress {}".format(self.ipaddr, self.progress))
             self.__lastProgPerc = self.progress
+        
 
         if self.state != eState.NEED_PASSWORD:
             self.ntimeoutCount = self.ntimeoutCount - tickCntDiff
@@ -507,4 +509,14 @@ def get_ipaddr_list(iplist, ipfile):
     
     logging.debug("IPs: {}".format(return_list))
     return return_list
+
+def output_result (success=False, ipaddr=""):
+    with open ("results.txt", mode='a') as of:
+        status = "successful" if success else "failed"
+        text = "Flashing {} {}".format(ipaddr, status)
+        of.write (text)
+
+        
+
+
     

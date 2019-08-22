@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2019 Omnicom Balfour Beatty
 -----
-Last Modified: Tue Aug 20 2019
+Last Modified: Thu Aug 22 2019
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Wednesday, April 3rd 2019, 9:12:05 am
@@ -16,7 +16,7 @@ Date      	By	Comments
 
 # boilerplate for application startup:
 import argparse, logging, socket, select
-from pyNBUpdate.updater import srec, updater, eState, get_ipaddr_list
+import pyNBUpdate.updater as updater
 from os import listdir
 
 # set up the log message format to give the date/time and the severity, as well as the actual message
@@ -46,19 +46,19 @@ def main():
 	args = parseArgs()  
 
 	#get the IP Addresses
-	listOfIPAddr = get_ipaddr_list(iplist=args.iplist, ipfile=args.ipfile)
+	listOfIPAddr =updater.get_ipaddr_list(iplist=args.iplist, ipfile=args.ipfile)
 
 
-	record = srec (filename = args.file)
+	record = updater.srec (filename = args.file)
 	with socket.socket (socket.AF_INET, socket.SOCK_DGRAM) as s:
 		logging.info("Binding UDP listener...")
 		s.setblocking (False)
-		s.bind (("", updater.UDP_NETBURNERID_PORT)) #bind to all interfaces, NB default udp port
+		s.bind (("", updater.updater.UDP_NETBURNERID_PORT)) #bind to all interfaces, NB default udp port
 
 		updaters = {}
 		for addr in listOfIPAddr:
 			logging.debug("[{}] starting".format(addr))
-			updaters [addr] = updater (srec=record, ipaddr = addr, sock=s)
+			updaters [addr] = updater.updater (srec=record, ipaddr = addr, sock=s)
 			updaters [addr].start() #send first packet
 
 		remote=[]
@@ -76,7 +76,7 @@ def main():
 			for tmp in delete_temp:
 				del updaters[tmp]
 						
-			readable, writeable, exceptional = select.select([s], [], [], 1)
+			readable, _, _ = select.select([s], [], [], 1)
 			
 			if readable:
 				#socket should be readable hopefully now
@@ -88,20 +88,22 @@ def main():
 				else:
 					try:
 						updaters [remote[0]].processPacket (buff)
-					except updaterError as k:
+					except updater.updaterError as k:
+						#### A Legit problem in the update - failed update
 						logging.error("[{}] {}".format (remote[0] ,k))
 						del updaters [remote[0]]
+						updater.output_result (success=False, ipaddr=remote[0])
 					except Exception as k:
 						logging.exception ("Unknown Exception {}".format(k))
 						logging.error("terminating the application with error")
 						return
 					
 					else:
+						#### Update was a complete success
 						if (updaters [remote[0]].isComplete()):
 							logging.info("[{}] Flash Programmed without Error".format(remote[0]))
 							del updaters [remote[0]]
-
-
+							updater.output_result (success=True, ipaddr=remote[0])
 
 
 	# done:
