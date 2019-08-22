@@ -1,13 +1,6 @@
 PCM UDP Update Tool (AutoUpdate)
 ======================================
-This document describes the source code for the omniLogger (Master) Configuration Tool, hereby referred to as MACT (Master CT)
-
-It uses Python 3.7
-
-Libraries used:
-* a
-* b
-* c
+This is a command line tool written under python 3.5+ which can be used to Flash multiple PCMAlert loggers over UDP with a given srec (.s19) file.
 
 Contents
 --------
@@ -21,27 +14,37 @@ Contents
 Installation
 ------------
 
-Install the SDIST using pip on system Python. Alternatively for testing, install it as editable on the virtualenv using
+* Make Sdist
+* Install Sdist
+
 
 ::
+    
+    python setup.py sdist
+
+    pip install dist/pyNBUpdate***.tar.gz or
 
     pip install -e {virtualenv directory}
 
 Known limitations
 -----------------
 
-Needs to be populated with the list of limitations
-* a
-* b
-* c
-
+Nothing I know of
 
 Usage and API
 -------------
 
-Call the executable installed as part of the package. The logging level can also be set as an argument.
+The command to run the package is *nbupdate*
 
 ::
 
-    pyNBUpdate --logging debug --file test.s19 --iplist 192.168.1.10 192.168.1.11
-    pyNBUpdate --logging debug --file test.s19 --ipfile "ip.txt"
+    nbupdate  --help
+
+Will show a list of available commands.
+
+The script can be run either wil a list of ip addresses as arguments or with a file containing IP addresses seperated by "CR LF"
+
+::
+
+    nbupdate --logging debug --file test.s19 --iplist 192.168.1.10 192.168.1.11
+    nbupdate --logging debug --file test.s19 --ipfile "ip.txt"
