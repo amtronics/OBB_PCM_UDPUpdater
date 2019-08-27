@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2019 Omnicom Balfour Beatty
 -----
-Last Modified: Fri Aug 23 2019
+Last Modified: Tue Aug 27 2019
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Monday, July 29th 2019, 12:16:56 pm
@@ -221,7 +221,7 @@ class updater (object):
             
             else:
                 if action == UPDATE_RESULT.OUTOF_SEQUENCE:
-                    logging.warning("[{}] packet out of sequence {}".format(self.ipaddr, self.nOutOfOrder))
+                    logging.debug("[{}] packet out of sequence {}".format(self.ipaddr, self.nOutOfOrder))
                     logging.debug ("rxAddr:{}, lastAckdAddr {}".format(hex(thisAddr), hex(self.current_acked_addr)))
                     self.current_acked_addr = thisAddr
                     self.nOutOfOrder += 1
@@ -527,7 +527,7 @@ def get_ipaddr_list(iplist, ipfile):
 def output_result (success=False, ipaddr=""):
     with open ("results.txt", mode='a') as of:
         status = "successful" if success else "failed"
-        text = "Flashing {} {}".format(ipaddr, status)
+        text = "Flashing {} {} \r\n".format(ipaddr, status)
         of.write (text)
 
         
