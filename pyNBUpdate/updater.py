@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2019 Omnicom Balfour Beatty
 -----
-Last Modified: Thu Aug 22 2019
+Last Modified: Fri Aug 23 2019
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Monday, July 29th 2019, 12:16:56 pm
@@ -19,7 +19,7 @@ import logging
 import random
 from enum import Enum
 import time
-import socket
+import socket, ipaddress
 
 try:
     from StringIO import StringIO
@@ -490,6 +490,8 @@ class srec(object):
         return (type_, address, size - 1 - width // 2, data)
 
 
+
+
 def get_ipaddr_list(iplist, ipfile):
     if ipfile and iplist:
         raise Exception ("Use either a file or a list of IPs as arguments. Both provided")
@@ -497,15 +499,27 @@ def get_ipaddr_list(iplist, ipfile):
         raise Exception ("Use either a file or a list of IPs as arguments. Neither provided")
     
     return_list = []
-    if not ipfile:
-        return_list = iplist
+    if iplist:
+        for item in iplist:
+            try:
+                ipaddress.ip_address (item)
+            except:
+                logging.warning("wrong ip address {}".format(item))
+            else:           
+                return_list.append (item)
 
     elif ipfile:   
         #IPs passed as file: open the file and read them
         with open (ipfile, 'r', newline="\r\n") as f:
             for lines in f:
                 lines = lines.rstrip()
-                return_list.append(lines)
+
+                try:
+                    ipaddress.ip_address (lines)
+                except:
+                    logging.warning("wrong ip address {}".format(lines))
+                else:
+                    return_list.append(lines)
     
     logging.debug("IPs: {}".format(return_list))
     return return_list
