@@ -55,55 +55,64 @@ def main():
 		s.setblocking (False)
 		s.bind (("", updater.updater.UDP_NETBURNERID_PORT)) #bind to all interfaces, NB default udp port
 
-		updaters = {}
+		updaterObj = {}
 		for addr in listOfIPAddr:
 			logging.debug("[{}] starting".format(addr))
-			updaters [addr] = updater.updater (srec=record, ipaddr = addr, sock=s)
-			updaters [addr].start() #send first packet
+			updaterObj [addr] = updater.updater (srec=record, ipaddr = addr, sock=s)
+			updaterObj [addr].start() #send first packet
 
 		remote=[]
 		buff = bytearray()
 
-		while len(updaters):
+		while len(updaterObj):
 			delete_temp = []
-			for u in updaters:
+			for u in updaterObj:
 				try:
-					updaters[u].ticker()
-				except Exception as k:
+					updaterObj[u].ticker()
+				except updater.updaterError as k:
 					logging.error("[{}] {}".format (u ,k))
-					delete_temp.append (u)	#add kw of object to be deleted after iteration
-		
+					delete_temp.append (u)	#add kw of object to be deleted after iteration		
+				except Exception as k:
+					logging.exception ("Unknown Exception {}".format(k))
+					logging.error("terminating the application with error")
+					updater.output_result_all (updaterObj)
+					return
+					
 			for tmp in delete_temp:
-				del updaters[tmp]
+				updater.output_result (success=False, ipaddr=tmp)
+				del updaterObj[tmp]
 						
 			readable, _, _ = select.select([s], [], [], 1)
 			
-			if readable:
-				#socket should be readable hopefully now
+			if not readable:
+				continue
+
+			#socket should be readable hopefully now
+			try:
+				buff, remote = s.recvfrom (1024) #up to 1KB
+			except:
+				#socket had no data to receive probably
+				pass
+			else:
 				try:
-					buff, remote = s.recvfrom (1024) #up to 1KB
-				except:
-					#socket had no data to receive probably
-					pass
+					updaterObj [remote[0]].processPacket (buff)
+				except updater.updaterError as k:
+					#### A Legit problem in the update - failed update
+					logging.error("[{}] {}".format (remote[0] ,k))
+					updater.output_result (success=False, ipaddr=remote[0])
+					del updaterObj [remote[0]]
+				except Exception as k:
+					logging.exception ("Unknown Exception {}".format(k))
+					logging.error("terminating the application with error")
+					updater.output_result_all (updaterObj)
+					return
+				
 				else:
-					try:
-						updaters [remote[0]].processPacket (buff)
-					except updater.updaterError as k:
-						#### A Legit problem in the update - failed update
-						logging.error("[{}] {}".format (remote[0] ,k))
-						updater.output_result (success=False, ipaddr=remote[0])
-						del updaters [remote[0]]
-					except Exception as k:
-						logging.exception ("Unknown Exception {}".format(k))
-						logging.error("terminating the application with error")
-						return
-					
-					else:
-						#### Update was a complete success
-						if (updaters [remote[0]].isComplete()):
-							logging.info("[{}] Flash Programmed without Error".format(remote[0]))
-							del updaters [remote[0]]
-							updater.output_result (success=True, ipaddr=remote[0])
+					#### Update was a complete success
+					if (updaterObj [remote[0]].isComplete()):
+						logging.info("[{}] Flash Programmed without Error".format(remote[0]))
+						del updaterObj [remote[0]]
+						updater.output_result (success=True, ipaddr=remote[0])
 
 
 	# done:

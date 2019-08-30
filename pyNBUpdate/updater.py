@@ -139,7 +139,7 @@ class updater (object):
         self.__last_tickerCnt = curr_tickCnt 
 
         #update progress bar
-        if (self.progress - self.__lastProgPerc > self.PROGRESS_UPDATE_RATE): #update progress bar every 1% 
+        if (self.progress - self.__lastProgPerc > self.PROGRESS_UPDATE_RATE): #update progress bar every PROGRESS_UPDATE_RATE% 
             logging.info("[{}] Progress {}".format(self.ipaddr, self.progress))
             self.__lastProgPerc = self.progress
         
@@ -530,7 +530,24 @@ def output_result (success=False, ipaddr=""):
         text = "[{}] [{}] {} \r\n".format(datetime.datetime.now(), ipaddr, status)
         of.write (text)
 
+
+def output_result_all (success=False, updaterDict=None):
+    '''
+    set status for all remaining nodes
+    @param updaterDict: dictionary with ipaddresses being kw
+    '''
+    if not updaterDict:
+        return
         
+    with open ("results.txt", mode='a') as of:
+        status = "successful" if success else "failed"
+        time = datetime.datetime.now()
+
+        for ip in updaterDict:
+            text = "[{}] [{}] {} \r\n".format(time, ip, status)
+            of.write (text)
+
+
 
 
     
