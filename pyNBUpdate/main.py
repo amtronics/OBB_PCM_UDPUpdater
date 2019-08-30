@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2019 Omnicom Balfour Beatty
 -----
-Last Modified: Thu Aug 22 2019
+Last Modified: Fri Aug 30 2019
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Wednesday, April 3rd 2019, 9:12:05 am
@@ -91,8 +91,8 @@ def main():
 					except updater.updaterError as k:
 						#### A Legit problem in the update - failed update
 						logging.error("[{}] {}".format (remote[0] ,k))
-						del updaters [remote[0]]
 						updater.output_result (success=False, ipaddr=remote[0])
+						del updaters [remote[0]]
 					except Exception as k:
 						logging.exception ("Unknown Exception {}".format(k))
 						logging.error("terminating the application with error")

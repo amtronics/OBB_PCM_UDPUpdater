@@ -2,7 +2,7 @@
 Author: Amin Gholamzadeh
 Copyright (c) 2019 Omnicom Balfour Beatty
 -----
-Last Modified: Tue Aug 27 2019
+Last Modified: Fri Aug 30 2019
 Modified By: Amin Gholamzadeh
 -----
 Created Date: Monday, July 29th 2019, 12:16:56 pm
@@ -18,7 +18,7 @@ import binascii
 import logging
 import random
 from enum import Enum
-import time
+import time, datetime
 import socket, ipaddress
 
 try:
@@ -180,7 +180,7 @@ class updater (object):
                 #check to see if we have a platofrm name 
                 if (packetLen > self.__packStruct.size):
                     rx_platformName = buffer [self.__packStruct.size:packetLen].decode()
-                    logging.debug("[{}] Received Device info: {}".format (self.ipaddr, rx_platformName))
+                    logging.info("[{}] Received Device info: {}".format (self.ipaddr, rx_platformName))
                     if (self.record.get_header() not in rx_platformName):
                         raise updaterError("File platform: {}, device platform: {}".format (
                             self.record.get_header(), rx_platformName)) 
@@ -527,7 +527,7 @@ def get_ipaddr_list(iplist, ipfile):
 def output_result (success=False, ipaddr=""):
     with open ("results.txt", mode='a') as of:
         status = "successful" if success else "failed"
-        text = "Flashing {} {} \r\n".format(ipaddr, status)
+        text = "[{}] [{}] {} \r\n".format(datetime.datetime.now(), ipaddr, status)
         of.write (text)
 
         

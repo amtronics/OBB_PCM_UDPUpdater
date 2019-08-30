@@ -6,7 +6,7 @@ install_depends = ['']     # cross-platform packages
 
 setup(
     name='pyNBUpdate',
-    version='1.1.0',
+    version='1.3.0',
     description='PCM Sticky Fudge',
     author="Amin Gholamzadeh",
     author_email= "amin.gholamzadeh@balfourbeatty.com",
