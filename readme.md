@@ -34,11 +34,11 @@ Nothing I know of
 Usage and API
 -------------
 
-The command to run the package is *nbupdate*
+The command to run the package is *charlie2*
 
 ::
 
-    nbupdate  --help
+    charlie2  --help
 
 Will show a list of available commands.
 
@@ -46,5 +46,5 @@ The script can be run either wil a list of ip addresses as arguments or with a f
 
 ::
 
-    nbupdate --logging debug --file test.s19 --iplist 192.168.1.10 192.168.1.11
-    nbupdate --logging debug --file test.s19 --ipfile "ip.txt"
+    charlie2 --logging debug --file test.s19 --iplist 192.168.1.10 192.168.1.11
+    charlie2 --logging debug --file test.s19 --ipfile "ip.txt"
